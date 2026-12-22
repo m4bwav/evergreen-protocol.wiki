@@ -1,6 +1,6 @@
 <!-- wikiwright commands: written from the tool's own help. Run the command again instead of editing. -->
 
-Every command of `evergreen.py` 1.20.2, printed from the tool's own help.
+Every command of `evergreen.py` 1.22.1, printed from the tool's own help.
 
 | command | what it does |
 |---|---|
@@ -25,7 +25,7 @@ Every command of `evergreen.py` 1.20.2, printed from the tool's own help.
 | [`uses`](#uses) | recent skill uses from EVERGREEN\_HOME/uses.jsonl, newest first |
 | [`map-slug`](#map-slug) | slug for a repo path |
 | [`map-init`](#map-init) | create a codemap unit in the store |
-| [`drift`](#drift) |  |
+| [`drift`](#drift) | what changed in a codemap's repository since the recorded commit |
 | [`links`](#links) | verify double links and entry IDs |
 | [`lint`](#lint) | budgets, learnings fields, consolidation, typed Related: lines |
 | [`trigger-lint`](#trigger-lint) | offline word-overlap check: triggers beat decoys on the description; --all also checks ranking and near-identical descriptions |
@@ -34,7 +34,7 @@ Every command of `evergreen.py` 1.20.2, printed from the tool's own help.
 | [`stale-rules`](#stale-rules) | list rules due a review (harmful > helpful, unconfirmed for --days, old harvest headers); never edits |
 | [`register`](#register) | unregister also keeps the audit's walk from listing the unit again |
 | [`unregister`](#unregister) | drop every registry entry whose folder was deleted (keeps a copy of registry.json) |
-| [`bump`](#bump) |  |
+| [`bump`](#bump) | add one to the learnings, changes, research or tests count after writing an entry |
 | [`export`](#export) | copy the plugin into &lt;repo>/.agents/ for non-Claude agents |
 | [`pack`](#pack) | build evergreen-&lt;version>.zip, .plugin, INSTALL-PROMPT (+ MANIFEST.json, baseline, git commit + tag when the plugin folder is a repo); --mail = Gmail-safe zip |
 | [`unmail`](#unmail) | restore script names after unzipping a --mail archive |
@@ -159,6 +159,7 @@ positional arguments:
     failed              record a failure seen in use and decide research-first or tune
     use-log             PostToolUse hook body: log a Skill use from the JSON payload on stdin
     uses                recent skill uses from EVERGREEN_HOME/uses.jsonl, newest first
+    drift               what changed in a codemap's repository since the recorded commit
     trigger-lint        offline word-overlap check: triggers beat decoys on the description; --all
                         also checks ranking and near-identical descriptions
     trigger-probe       live trigger check: claude -p stopped at the first tool call (spends model
@@ -167,6 +168,8 @@ positional arguments:
                         bucket needs
     stale-rules         list rules due a review (harmful > helpful, unconfirmed for --days, old
                         harvest headers); never edits
+    bump                add one to the learnings, changes, research or tests count after writing
+                        an entry
     baseline            snapshot the plugin as the base for diff
     diff                update bundle: UPDATE.md + changes.patch + manifest.json
     notify              publish the self-update: git (default, same as `publish`) or email the
@@ -712,6 +715,8 @@ options:
 
 ## drift
 
+What changed in a codemap's repository since the recorded commit
+
 <details><summary>Usage and options</summary>
 
 ```text
@@ -905,6 +910,8 @@ options:
 </details>
 
 ## bump
+
+Add one to the learnings, changes, research or tests count after writing an entry
 
 <details><summary>Usage and options</summary>
 
@@ -1498,7 +1505,7 @@ Docs-as-tests: backticked paths must exist, guarantee claims must cite a test
 <details><summary>Usage and options</summary>
 
 ```text
-usage: evergreen.py docs [-h] [--strict] [--json] [--names] unit
+usage: evergreen.py docs [-h] [--strict] [--json] [--names] [--all] unit
 
 positional arguments:
   unit        a unit folder or one markdown file
@@ -1508,6 +1515,7 @@ options:
   --strict    exit non-zero on problems or stale units
   --json      print a JSON list, [] when clean
   --names     also check bare file names (strict; flags runtime files)
+  --all       also read records: changelogs, research and test logs, dated notes, archives
 ```
 
 </details>
