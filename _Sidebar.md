@@ -7,6 +7,7 @@ Setup
 - [Install the GitHub CLI](Install-GitHub-CLI)
 - [Install Python](Install-Python)
 - [Troubleshooting](Troubleshooting)
+- [Command list](Command-List)
 
 Elsewhere
 
