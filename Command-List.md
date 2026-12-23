@@ -1,6 +1,6 @@
 <!-- wikiwright commands: written from the tool's own help. Run the command again instead of editing. -->
 
-Every command of `evergreen.py` 1.23.0, printed from the tool's own help.
+Every command of `evergreen.py` 1.24.0, printed from the tool's own help.
 
 | command | what it does |
 |---|---|
@@ -1275,7 +1275,8 @@ options:
   --out DIR             where --ab and --probe write transcripts and aggregate-result.json
   --model MODEL         model for --ab and --probe runs
   --var NAME=VALUE      value for an evidence placeholder such as <vault> (repeatable)
-  --blind               --bare runs: no user CLAUDE.md in either arm (needs ANTHROPIC_API_KEY)
+  --blind               --bare runs: no hooks, no CLAUDE.md of any kind in either arm (needs
+                        ANTHROPIC_API_KEY)
   --concurrency CONCURRENCY
                         parallel runs for --ab (default 3)
   --set {KEEP,TRIM,FIX,CUT,SUPERSEDED}
