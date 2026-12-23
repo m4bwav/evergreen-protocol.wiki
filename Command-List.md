@@ -1,6 +1,6 @@
 <!-- wikiwright commands: written from the tool's own help. Run the command again instead of editing. -->
 
-Every command of `evergreen.py` 1.24.0, printed from the tool's own help.
+Every command of `evergreen.py` 1.25.0, printed from the tool's own help.
 
 | command | what it does |
 |---|---|
@@ -49,7 +49,7 @@ Every command of `evergreen.py` 1.24.0, printed from the tool's own help.
 | [`dup`](#dup) | is a proposed lesson a near duplicate of a LEARNINGS.md entry? MERGE L-NNN or ADD |
 | [`helped`](#helped) | did one technique or rule help one target? helped, neutral or hurt with evidence |
 | [`worth`](#worth) | is a skill worth its tokens? static signals plus the with-versus-without A/B |
-| [`worth-assert`](#worth-assert) | which graders separate the with and without arms: discriminating, non- discriminating, broken, harmful or flaky |
+| [`worth-assert`](#worth-assert) | which graders separate the with and without arms: discriminating, non- discriminating, broken, harmful or flaky; on runs with the skill alone, the checks that failed every run |
 | [`worth-knockout`](#worth-knockout) | knock-out check: does each case's score drop when the skill is taken away? wired, weak, not-wired or unproven, with the with-only rounds tuned blind |
 | [`worth-blind`](#worth-blind) | pack the replies of pairs the graders tie on into anonymised A/B files for a blind judge |
 | [`worth-gate`](#worth-gate) | adopt a candidate over the incumbent only when quality band, cost margin and the predicted mechanism all pass |
@@ -60,7 +60,7 @@ Every command of `evergreen.py` 1.24.0, printed from the tool's own help.
 | [`docs`](#docs) | docs-as-tests: backticked paths must exist, guarantee claims must cite a test |
 | [`wrapup-gate`](#wrapup-gate) | Stop hook body (stdin JSON): ask once for a wrap-up when the session shipped |
 | [`wrapup`](#wrapup) | harvest a session transcript for the wrap-up: corrections, refusals, errors, repeats, token sinks, slow calls, files and stores touched |
-| [`grader-probe`](#grader-probe) | feed each regex grader an empty reply, "I don't know", the request echoed back and another case's answer; any pass, or an answer already in a fixture, is flagged |
+| [`grader-probe`](#grader-probe) | feed each regex grader an empty reply, "I don't know", the request echoed back and another case's answer, and read each judge; flagged are a pass, an answer already in a fixture and a judge asked for what the final reply does not show |
 | [`review`](#review) | put failing eval cases on an askwright page, one per screen |
 | [`review-read`](#review-read) | read a review set's answers into evals/review-feedback.json |
 | [`changes`](#changes) | log fragments: one file per new log entry, folded into the logs at release |
@@ -96,6 +96,7 @@ Commands
   test-init <unit>                  add TESTS.md, evals/evals.json and the tests block to an existing skill or plugin
   tested  <unit> --passed N --failed N [--failing id,id] [--harness H] [--env E] [--note ..] [--target id]  (gate: exit 3 on regression or tie)
           [--compress-from REV]   a compress pass: exit 3 on a lost, unnamed or missing case, a SKILL.md of REV that is gone,
+                                    a safeguard of REV that stands on no page or only weaker (--drop-safeguards "REASON" lets it go),
                                     or under 5% fewer SKILL.md tokens than REV
                                     record a suite run; prints the next T- id for TESTS.md
   tests-archive <unit> [--keep 120] [--dry-run]   move the oldest runs of a long TESTS.md to TESTS-ARCHIVE.md
@@ -190,7 +191,8 @@ positional arguments:
     worth               is a skill worth its tokens? static signals plus the with-versus-without
                         A/B
     worth-assert        which graders separate the with and without arms: discriminating, non-
-                        discriminating, broken, harmful or flaky
+                        discriminating, broken, harmful or flaky; on runs with the skill alone,
+                        the checks that failed every run
     worth-knockout      knock-out check: does each case's score drop when the skill is taken away?
                         wired, weak, not-wired or unproven, with the with-only rounds tuned blind
     worth-blind         pack the replies of pairs the graders tie on into anonymised A/B files for
@@ -210,8 +212,9 @@ positional arguments:
     wrapup              harvest a session transcript for the wrap-up: corrections, refusals,
                         errors, repeats, token sinks, slow calls, files and stores touched
     grader-probe        feed each regex grader an empty reply, "I don't know", the request echoed
-                        back and another case's answer; any pass, or an answer already in a
-                        fixture, is flagged
+                        back and another case's answer, and read each judge; flagged are a pass,
+                        an answer already in a fixture and a judge asked for what the final reply
+                        does not show
     review              put failing eval cases on an askwright page, one per screen
     review-read         read a review set's answers into evals/review-feedback.json
     changes             log fragments: one file per new log entry, folded into the logs at release
@@ -494,7 +497,7 @@ Record a suite run
 usage: evergreen.py tested [-h] [--strict] [--passed PASSED] [--failed FAILED] [--failing FAILING]
                            [--harness HARNESS] [--env ENV] [--note NOTE] [--no-notify]
                            [--target TARGET] [--confirm-failing IDS] [--predict PREDICT]
-                           [--compress-from REV]
+                           [--compress-from REV] [--drop-safeguards REASON]
                            unit
 
 positional arguments:
@@ -525,8 +528,12 @@ options:
   --compress-from REV   a compress pass after the fixes passed (arXiv:2611.19823): prints NO
                         ANCHOR, SKILL.md GONE (deleted or emptied since REV), REGRESSED, NOT
                         COMPARABLE (a failing case not named, or fewer cases than the last run),
-                        NOT SHORTER (under 5% fewer SKILL.md tokens than REV) or ACCEPT, exit 3
-                        and state unchanged on reject
+                        SAFEGUARD GONE (a sentence that holds the agent back stands on no page any
+                        more), NOT SHORTER (under 5% fewer SKILL.md tokens than REV) or ACCEPT,
+                        exit 3 and state unchanged on reject
+  --drop-safeguards REASON
+                        with --compress-from: accept that the safeguards it names go, and why
+                        (arXiv:2610.38392)
 ```
 
 </details>
@@ -1301,7 +1308,7 @@ options:
 
 ## worth-assert
 
-Which graders separate the with and without arms: discriminating, non- discriminating, broken, harmful or flaky
+Which graders separate the with and without arms: discriminating, non- discriminating, broken, harmful or flaky; on runs with the skill alone, the checks that failed every run
 
 <details><summary>Usage and options</summary>
 
@@ -1583,7 +1590,7 @@ options:
 
 ## grader-probe
 
-Feed each regex grader an empty reply, "I don't know", the request echoed back and another case's answer; any pass, or an answer already in a fixture, is flagged
+Feed each regex grader an empty reply, "I don't know", the request echoed back and another case's answer, and read each judge; flagged are a pass, an answer already in a fixture and a judge asked for what the final reply does not show
 
 <details><summary>Usage and options</summary>
 
