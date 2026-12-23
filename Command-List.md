@@ -1,6 +1,6 @@
 <!-- wikiwright commands: written from the tool's own help. Run the command again instead of editing. -->
 
-Every command of `evergreen.py` 1.22.1, printed from the tool's own help.
+Every command of `evergreen.py` 1.23.0, printed from the tool's own help.
 
 | command | what it does |
 |---|---|
@@ -20,6 +20,7 @@ Every command of `evergreen.py` 1.22.1, printed from the tool's own help.
 | [`judge-agree`](#judge-agree) | agreement and kappa between the labels and the judge |
 | [`judge-check`](#judge-check) | flag judged runs whose llm judge is the model under test (exit 1) |
 | [`eval-export`](#eval-export) | write `claude plugin eval` case folders (prompt.md + graders/) from evals/evals.json |
+| [`tests-archive`](#tests-archive) | move the oldest runs of a long TESTS.md to TESTS-ARCHIVE.md |
 | [`failed`](#failed) | record a failure seen in use and decide research-first or tune |
 | [`use-log`](#use-log) | PostToolUse hook body: log a Skill use from the JSON payload on stdin |
 | [`uses`](#uses) | recent skill uses from EVERGREEN\_HOME/uses.jsonl, newest first |
@@ -68,7 +69,7 @@ Every command of `evergreen.py` 1.22.1, printed from the tool's own help.
 
 ```text
 usage: evergreen.py [-h] [--strict]
-                    {home,status,contribute,audit,next,checked,claims,search,flag,init,test-init,tested,judge-sample,judge-agree,judge-check,eval-export,failed,use-log,uses,map-slug,map-init,drift,links,lint,trigger-lint,trigger-probe,stall,stale-rules,register,unregister,bump,export,pack,unmail,baseline,diff,notify,merge,publish,pull,where,dup,helped,worth,worth-assert,worth-knockout,worth-blind,worth-gate,worth-hook,setup,scout,harvest,docs,wrapup-gate,wrapup,grader-probe,review,review-read,changes} ...
+                    {home,status,contribute,audit,next,checked,claims,search,flag,init,test-init,tested,judge-sample,judge-agree,judge-check,eval-export,tests-archive,failed,use-log,uses,map-slug,map-init,drift,links,lint,trigger-lint,trigger-probe,stall,stale-rules,register,unregister,bump,export,pack,unmail,baseline,diff,notify,merge,publish,pull,where,dup,helped,worth,worth-assert,worth-knockout,worth-blind,worth-gate,worth-hook,setup,scout,harvest,docs,wrapup-gate,wrapup,grader-probe,review,review-read,changes} ...
 
 evergreen.py - state and scheduling helper for the Evergreen Protocol.
 
@@ -97,6 +98,7 @@ Commands
           [--compress-from REV]   a compress pass: exit 3 on a lost, unnamed or missing case, a SKILL.md of REV that is gone,
                                     or under 5% fewer SKILL.md tokens than REV
                                     record a suite run; prints the next T- id for TESTS.md
+  tests-archive <unit> [--keep 120] [--dry-run]   move the oldest runs of a long TESTS.md to TESTS-ARCHIVE.md
   failed  <unit> --case ID --class CLASS [--note ..]   record a failure seen in use; says whether research is due first
   eval-export <unit> [--out DIR] [--force]   write `claude plugin eval` case folders from evals/evals.json
   judge-sample <results...> --out FILE [--n 20]   a random sample of llm verdicts to label by hand
@@ -141,7 +143,7 @@ A unit's protocol may be the literal "plugin": it then resolves to the one insta
 registry.json's plugin_root), so units do not change when the plugin does.
 
 positional arguments:
-  {home,status,contribute,audit,next,checked,claims,search,flag,init,test-init,tested,judge-sample,judge-agree,judge-check,eval-export,failed,use-log,uses,map-slug,map-init,drift,links,lint,trigger-lint,trigger-probe,stall,stale-rules,register,unregister,bump,export,pack,unmail,baseline,diff,notify,merge,publish,pull,where,dup,helped,worth,worth-assert,worth-knockout,worth-blind,worth-gate,worth-hook,setup,scout,harvest,docs,wrapup-gate,wrapup,grader-probe,review,review-read,changes}
+  {home,status,contribute,audit,next,checked,claims,search,flag,init,test-init,tested,judge-sample,judge-agree,judge-check,eval-export,tests-archive,failed,use-log,uses,map-slug,map-init,drift,links,lint,trigger-lint,trigger-probe,stall,stale-rules,register,unregister,bump,export,pack,unmail,baseline,diff,notify,merge,publish,pull,where,dup,helped,worth,worth-assert,worth-knockout,worth-blind,worth-gate,worth-hook,setup,scout,harvest,docs,wrapup-gate,wrapup,grader-probe,review,review-read,changes}
     contribute          the install-time choice: may this install send its learnings upstream as
                         pull requests? (yes|no|status)
     claims              a unit's volatile claims: numbers, due flags, stamping (PROTOCOL.md
@@ -156,6 +158,7 @@ positional arguments:
     judge-check         flag judged runs whose llm judge is the model under test (exit 1)
     eval-export         write `claude plugin eval` case folders (prompt.md + graders/) from
                         evals/evals.json
+    tests-archive       move the oldest runs of a long TESTS.md to TESTS-ARCHIVE.md
     failed              record a failure seen in use and decide research-first or tune
     use-log             PostToolUse hook body: log a Skill use from the JSON payload on stdin
     uses                recent skill uses from EVERGREEN_HOME/uses.jsonl, newest first
@@ -607,6 +610,27 @@ options:
   --out OUT   folder for the cases (default: <unit>/evals/cases; for a skill of a plugin, <plugin
               root>/evals/<skill>)
   --force     rewrite case folders that already exist (they may have been tuned by hand)
+```
+
+</details>
+
+## tests-archive
+
+Move the oldest runs of a long TESTS.md to TESTS-ARCHIVE.md
+
+<details><summary>Usage and options</summary>
+
+```text
+usage: evergreen.py tests-archive [-h] [--strict] [--keep KEEP] [--dry-run] unit
+
+positional arguments:
+  unit
+
+options:
+  -h, --help   show this help message and exit
+  --strict     exit non-zero on problems or stale units
+  --keep KEEP  lines that TESTS.md may keep (default 120; the budget is 150)
+  --dry-run    say what would move and write nothing
 ```
 
 </details>
